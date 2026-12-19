@@ -9,6 +9,7 @@ import {
   Calendar,
   Sparkles,
   Phone,
+  MessageCircle,
   Bot,
   Database,
   Workflow,
@@ -46,9 +47,124 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
+    <div className="swiss-theme min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
 
-      {/* Studio Preview Banner: hidden on public homepage */}
+      <style>{`
+        .swiss-theme {
+          background: #f5f7fa !important;
+          color: #17243a;
+        }
+
+        .swiss-theme [class*="bg-slate-950"] {
+          background-color: #f5f7fa !important;
+        }
+
+        .swiss-theme [class*="bg-slate-900"] {
+          background-color: #ffffff !important;
+        }
+
+        .swiss-theme [class*="bg-slate-800"] {
+          background-color: #edf1f5 !important;
+        }
+
+        .swiss-theme [class*="border-slate-800"],
+        .swiss-theme [class*="border-slate-700"] {
+          border-color: #dce3eb !important;
+        }
+
+        .swiss-theme [class*="text-slate-100"],
+        .swiss-theme [class*="text-slate-200"],
+        .swiss-theme [class*="text-slate-300"],
+        .swiss-theme [class*="text-white"] {
+          color: #17243a !important;
+        }
+
+        .swiss-theme [class*="text-slate-400"],
+        .swiss-theme [class*="text-slate-500"] {
+          color: #64748b !important;
+        }
+
+        .swiss-theme .bg-blue-600,
+        .swiss-theme .bg-blue-600 *,
+        .swiss-theme .bg-cyan-500,
+        .swiss-theme .bg-cyan-500 * {
+          color: #ffffff !important;
+        }
+
+        .swiss-theme .absolute .text-white {
+          color: #ffffff !important;
+        }
+
+        .swiss-theme .absolute .text-slate-300,
+        .swiss-theme .absolute .text-slate-400 {
+          color: #e2e8f0 !important;
+        }
+
+        .swiss-theme .bg-gradient-to-t {
+          background-image: linear-gradient(
+            to top,
+            rgba(15, 23, 42, 0.78),
+            transparent
+          ) !important;
+        }
+
+        .swiss-theme input,
+        .swiss-theme select,
+        .swiss-theme textarea {
+          background-color: #ffffff !important;
+          color: #17243a !important;
+          border-color: #cbd5e1 !important;
+        }
+
+        .swiss-theme input::placeholder,
+        .swiss-theme textarea::placeholder {
+          color: #94a3b8 !important;
+        }
+
+        .swiss-theme section,
+        .swiss-theme header,
+        .swiss-theme footer {
+          transition: background-color 0.3s ease;
+        }
+
+        .swiss-theme a,
+        .swiss-theme button {
+          transition: all 0.25s ease;
+        }
+
+        .swiss-theme .group {
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .swiss-theme .group:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+        }
+
+        .swiss-theme img {
+          transition: transform 0.7s ease;
+        }
+
+        .swiss-theme input:focus,
+        .swiss-theme textarea:focus,
+        .swiss-theme select:focus {
+          outline: none;
+          border-color: #2563eb !important;
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .swiss-theme *,
+          .swiss-theme *::before,
+          .swiss-theme *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+          }
+        }
+      `}</style>
+
+      {/* Studio Preview Banner */}
       {!publicMode && (
         <div className="bg-blue-950/80 border-b border-blue-800/60 px-4 py-2 text-center text-xs flex items-center justify-between">
           <div className="flex items-center gap-2 mx-auto text-blue-200">
@@ -67,11 +183,10 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
         </div>
       )}
 
-      {/* Public and Studio Navigation */}
+      {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
-          {/* Brand */}
           <a
             href="#hero"
             className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
@@ -84,26 +199,14 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
             <span>{profile.name}</span>
           </a>
 
-          {/* Main Navigation */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
-            <a href="#hero" className="hover:text-white transition-colors whitespace-nowrap">
-              Home
-            </a>
-            <a href="#capabilities" className="hover:text-white transition-colors whitespace-nowrap">
-              Capabilities
-            </a>
-            <a href="#architecture" className="hover:text-white transition-colors whitespace-nowrap">
-              Architecture
-            </a>
-            <a href="#case-studies" className="hover:text-white transition-colors whitespace-nowrap">
-              Case Studies
-            </a>
-            <a href="#consultation" className="hover:text-white transition-colors whitespace-nowrap">
-              Engagement
-            </a>
+            <a href="#hero" className="hover:text-white transition-colors whitespace-nowrap">Home</a>
+            <a href="#capabilities" className="hover:text-white transition-colors whitespace-nowrap">Capabilities</a>
+            <a href="#architecture" className="hover:text-white transition-colors whitespace-nowrap">Architecture</a>
+            <a href="#case-studies" className="hover:text-white transition-colors whitespace-nowrap">Case Studies</a>
+            <a href="#consultation" className="hover:text-white transition-colors whitespace-nowrap">Engagement</a>
           </nav>
 
-          {/* Public Login / Signup and Existing CTA */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {publicMode && (
               <>
@@ -134,7 +237,6 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
           </div>
         </div>
 
-        {/* Mobile Navigation */}
         <div className="md:hidden flex items-center gap-5 overflow-x-auto px-4 pb-3 text-xs font-medium text-slate-400">
           <a href="#hero" className="whitespace-nowrap hover:text-white">Home</a>
           <a href="#capabilities" className="whitespace-nowrap hover:text-white">Capabilities</a>
@@ -144,7 +246,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Hero */}
       <section id="hero" className="relative border-b border-slate-800/80 overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -555,7 +657,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <a href="#capabilities" className="hover:text-slate-300 transition-colors">
               Capabilities
             </a>
@@ -564,6 +666,24 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
             </a>
             <a href="#consultation" className="hover:text-slate-300 transition-colors">
               Contact
+            </a>
+
+            <a
+              href="tel:+8801874316333"
+              className="inline-flex items-center gap-2 font-semibold text-blue-700 hover:text-blue-500"
+            >
+              <Phone className="h-4 w-4" />
+              01874316333
+            </a>
+
+            <a
+              href="https://wa.me/8801874316333"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-semibold text-emerald-700 hover:text-emerald-600"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp
             </a>
 
             {publicMode ? (
