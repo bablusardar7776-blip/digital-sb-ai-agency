@@ -21,6 +21,8 @@ import {
   Globe,
   Send,
   LockKeyhole,
+  Volume2,
+  Mic2,
 } from 'lucide-react';
 
 export type AIStudioTab =
@@ -109,6 +111,48 @@ const languages = [
   'Italian',
 ];
 
+const voicePresets = [
+  'Female Natural',
+  'Female Professional',
+  'Female Soft & Gentle',
+  'Female Energetic',
+  'Female News Presenter',
+  'Male Natural',
+  'Male Deep Voice',
+  'Male Professional',
+  'Male Friendly',
+  'Male News Presenter',
+];
+
+const voiceStyles = [
+  'Professional',
+  'Friendly',
+  'Emotional',
+  'News Presenter',
+  'Storytelling',
+  'Advertisement',
+  'Calm',
+  'Energetic',
+];
+
+const languageCodes: Record<string, string> = {
+  বাংলা: 'bn-BD',
+  English: 'en-US',
+  Arabic: 'ar-SA',
+  Hindi: 'hi-IN',
+  Urdu: 'ur-PK',
+  Spanish: 'es-ES',
+  French: 'fr-FR',
+  German: 'de-DE',
+  Chinese: 'zh-CN',
+  Japanese: 'ja-JP',
+  Korean: 'ko-KR',
+  Portuguese: 'pt-PT',
+  Russian: 'ru-RU',
+  Turkish: 'tr-TR',
+  Italian: 'it-IT',
+};
+
 export const AIStudiosView: React.FC<AIStudiosViewProps> = ({
   studio,
 }) => {
@@ -123,11 +167,81 @@ export const AIStudiosView: React.FC<AIStudiosViewProps> = ({
   );
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
 
+  // AI Voice settings
+  const [voicePreset, setVoicePreset] = useState('Female Natural');
+  const [voiceStyle, setVoiceStyle] = useState('Professional');
+  const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
+
   const handleFileUpload = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
     if (file) setUploadedFile(file);
+  };
+
+  const handleVoicePreview = () => {
+    if (!('speechSynthesis' in window)) {
+      alert('Your browser does not support voice preview.');
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const sampleText =
+      prompt.trim() ||
+      (language === 'বাংলা'
+        ? 'সুপ্রিয় দর্শক, আপনাদের সবাইকে স্বাগতম। আজকের প্রধান সংবাদে আপনাদের স্বাগত জানাচ্ছি।'
+        : 'Welcome. This is a sample voice preview for your selected AI voice.');
+
+    const utterance = new SpeechSynthesisUtterance(sampleText);
+
+    utterance.lang = languageCodes[language] || 'en-US';
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const isFemale = voicePreset.toLowerCase().includes('female');
+    const isMale = voicePreset.toLowerCase().includes('male');
+
+    const languagePrefix = utterance.lang.split('-')[0];
+
+    const matchingLanguageVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith(languagePrefix.toLowerCase())
+    );
+
+    const genderTerms = isFemale
+      ? /female|woman|zira|susan|samantha|victoria|karen|sara/i
+      : /male|man|david|mark|daniel|james|alex/i;
+
+    const matchingGenderVoice = matchingLanguageVoices.find((voice) =>
+      genderTerms.test(voice.name)
+    );
+
+    const selectedVoice =
+      matchingGenderVoice || matchingLanguageVoices[0];
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    const isNewsPresenter =
+      voicePreset.includes('News Presenter') ||
+      voiceStyle === 'News Presenter';
+
+    utterance.rate = isNewsPresenter ? 0.92 : 1;
+    utterance.pitch = isFemale ? 1.08 : isMale ? 0.88 : 1;
+
+    utterance.onstart = () => setIsPreviewPlaying(true);
+    utterance.onend = () => setIsPreviewPlaying(false);
+    utterance.onerror = () => setIsPreviewPlaying(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const handleStopVoicePreview = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPreviewPlaying(false);
   };
 
   return (
@@ -227,6 +341,105 @@ export const AIStudiosView: React.FC<AIStudiosViewProps> = ({
                 ))}
               </select>
             </div>
+
+            {/* Voice Settings - Only AI Voice Studio */}
+            {studio === 'ai-voice' && (
+              <div className="space-y-5 rounded-xl border border-cyan-400/20 bg-slate-950 p-4">
+                <div className="flex items-center gap-2">
+                  <Mic2 className="h-5 w-5 text-cyan-400" />
+                  <h3 className="font-bold text-white">
+                    AI Voice Settings
+                  </h3>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-300">
+                    Select Voice
+                  </label>
+                  <select
+                    value={voicePreset}
+                    onChange={(e) => setVoicePreset(e.target.value)}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-cyan-400"
+                  >
+                    <optgroup label="Female Voices">
+                      {voicePresets
+                        .filter((voice) => voice.startsWith('Female'))
+                        .map((voice) => (
+                          <option key={voice} value={voice}>
+                            {voice}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="Male Voices">
+                      {voicePresets
+                        .filter((voice) => voice.startsWith('Male'))
+                        .map((voice) => (
+                          <option key={voice} value={voice}>
+                            {voice}
+                          </option>
+                        ))}
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-slate-300">
+                    Voice Style
+                  </label>
+                  <select
+                    value={voiceStyle}
+                    onChange={(e) => setVoiceStyle(e.target.value)}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-cyan-400"
+                  >
+                    {voiceStyles.map((style) => (
+                      <option key={style} value={style}>
+                        {style}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {(voicePreset.includes('News Presenter') ||
+                  voiceStyle === 'News Presenter') && (
+                  <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/5 p-3">
+                    <p className="text-sm font-semibold text-cyan-300">
+                      News Presenter Mode
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                      Selected news presenter voice will use a slower
+                      preview speed for a more formal news-reading feel.
+                    </p>
+                  </div>
+                )}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={handleVoicePreview}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
+                  >
+                    <Volume2 className="h-4 w-4" />
+                    Preview Voice
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleStopVoicePreview}
+                    disabled={!isPreviewPlaying}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-cyan-400 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Play className="h-4 w-4" />
+                    Stop Preview
+                  </button>
+                </div>
+
+                <p className="text-xs leading-5 text-slate-500">
+                  Preview uses voices available in your device or browser.
+                  Actual AI voice quality and professional news delivery
+                  require an AI voice API connection.
+                </p>
+              </div>
+            )}
 
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-300">
