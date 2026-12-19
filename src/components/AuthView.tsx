@@ -23,10 +23,16 @@ import {
 
 interface AuthViewProps {
   onSuccess: () => void;
+  initialMode?: 'login' | 'signup';
+  onBackToHome?: () => void;
 }
 
-export function AuthView({ onSuccess }: AuthViewProps) {
-  const [isLogin, setIsLogin] = useState(true);
+export function AuthView({
+  onSuccess,
+  initialMode = 'login',
+  onBackToHome,
+}: AuthViewProps) {
+  const [isLogin, setIsLogin] = useState(initialMode === 'login');
   const [showOtp, setShowOtp] = useState(false);
 
   const [fullName, setFullName] = useState('');
@@ -42,6 +48,13 @@ export function AuthView({ onSuccess }: AuthViewProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
+  const handleModeChange = (login: boolean) => {
+    setIsLogin(login);
+    setShowOtp(false);
+    setError('');
+    setMessage('');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +147,9 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       if (result.session) {
         onSuccess();
       } else {
-        setError('Verification completed, but no session was returned. Please log in.');
+        setError(
+          'Verification completed, but no session was returned. Please log in.'
+        );
       }
     } catch (err: unknown) {
       setError(
@@ -173,6 +188,16 @@ export function AuthView({ onSuccess }: AuthViewProps) {
     <div className="min-h-screen bg-[#050816] flex items-center justify-center px-4 py-10 text-slate-100">
       <div className="w-full max-w-md">
 
+        {onBackToHome && (
+          <button
+            type="button"
+            onClick={onBackToHome}
+            className="mb-5 text-sm text-cyan-400 hover:text-cyan-300 transition"
+          >
+            ← Back to Home
+          </button>
+        )}
+
         <div className="text-center mb-8">
           <div className="mx-auto mb-5 w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
             <Sparkles size={32} className="text-white" />
@@ -194,11 +219,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               <div className="flex bg-slate-900 rounded-xl p-1 mb-7">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsLogin(true);
-                    setError('');
-                    setMessage('');
-                  }}
+                  onClick={() => handleModeChange(true)}
                   className={`flex-1 py-3 rounded-lg text-sm font-semibold transition ${
                     isLogin
                       ? 'bg-cyan-500 text-slate-950'
@@ -210,11 +231,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsLogin(false);
-                    setError('');
-                    setMessage('');
-                  }}
+                  onClick={() => handleModeChange(false)}
                   className={`flex-1 py-3 rounded-lg text-sm font-semibold transition ${
                     !isLogin
                       ? 'bg-cyan-500 text-slate-950'
@@ -421,7 +438,9 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                     autoComplete="one-time-code"
                     maxLength={6}
                     value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    onChange={(e) =>
+                      setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
                     placeholder="000000"
                     required
                     className="w-full bg-slate-900 border border-slate-700 rounded-xl py-4 px-4 text-white text-center text-2xl tracking-[0.5em] outline-none focus:border-cyan-400 transition"
