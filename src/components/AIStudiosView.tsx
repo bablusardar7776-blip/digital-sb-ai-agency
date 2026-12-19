@@ -1,5 +1,4 @@
-
-  const handleVoicePreview = () => {
+const handleVoicePreview = () => {
     if (!('speechSynthesis' in window)) {
       alert('Your browser does not support voice preview.');
       return;
