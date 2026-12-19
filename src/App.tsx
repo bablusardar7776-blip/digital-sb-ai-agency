@@ -20,10 +20,17 @@ import {
   signOut
 } from './lib/auth';
 
+type ActiveTab =
+  | 'studio'
+  | 'agent-lab'
+  | 'proposals'
+  | 'economics'
+  | 'website';
+
+type AuthMode = 'login' | 'signup' | null;
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<
-    'studio' | 'agent-lab' | 'proposals' | 'economics' | 'website'
-  >('studio');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('studio');
 
   const [profile, setProfile] = useState<AgencyProfile>(
     PRESET_AGENCIES.digital_sb
@@ -35,6 +42,9 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [logoutLoading, setLogoutLoading] = useState(false);
 
+  // Public authentication navigation
+  const [authMode, setAuthMode] = useState<AuthMode>(null);
+
   useEffect(() => {
     let mounted = true;
 
@@ -42,6 +52,10 @@ export default function App() {
       if (mounted) {
         setSession(newSession);
         setAuthLoading(false);
+
+        if (newSession) {
+          setAuthMode(null);
+        }
       }
     });
 
@@ -65,6 +79,20 @@ export default function App() {
     };
   }, []);
 
+  const handleAuthSuccess = async () => {
+    try {
+      const currentSession = await getCurrentSession();
+
+      setSession(currentSession);
+
+      if (currentSession) {
+        setAuthMode(null);
+      }
+    } catch (error) {
+      console.error('Session loading failed:', error);
+    }
+  };
+
   const handleLogout = async () => {
     setLogoutLoading(true);
 
@@ -76,6 +104,7 @@ export default function App() {
       }
 
       setSession(null);
+      setAuthMode(null);
     } catch (error) {
       console.error('Logout failed:', error);
       alert('Logout failed. Please try again.');
@@ -97,26 +126,33 @@ export default function App() {
     );
   }
 
+  // Public website and authentication pages
   if (!session) {
+    if (authMode !== null) {
+      return (
+        <AuthView
+          initialMode={authMode}
+          onSuccess={handleAuthSuccess}
+          onBackToHome={() => setAuthMode(null)}
+        />
+      );
+    }
+
     return (
-      <AuthView
-        onSuccess={() => {
-          getCurrentSession()
-            .then((currentSession) => {
-              setSession(currentSession);
-            })
-            .catch((error) => {
-              console.error('Session loading failed:', error);
-            });
-        }}
+      <PublicWebsiteView
+        profile={profile}
+        onBackToStudio={() => {}}
+        publicMode={true}
+        onLogin={() => setAuthMode('login')}
+        onSignUp={() => setAuthMode('signup')}
       />
     );
   }
 
+  // Existing authenticated dashboard
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
 
-      {/* Existing Navigation */}
       {activeTab !== 'website' && (
         <TopNav
           activeTab={activeTab}
@@ -127,7 +163,6 @@ export default function App() {
         />
       )}
 
-      {/* Existing Main Views */}
       <main className="flex-1">
 
         {activeTab === 'studio' && (
@@ -163,14 +198,12 @@ export default function App() {
 
       </main>
 
-      {/* Existing Export Modal */}
       <ExportKitModal
         profile={profile}
         isOpen={showExportModal}
         onClose={() => setShowExportModal(false)}
       />
 
-      {/* New Logout Feature */}
       <button
         type="button"
         onClick={handleLogout}
