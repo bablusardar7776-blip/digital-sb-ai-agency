@@ -1,14 +1,35 @@
+
 import React, { useState } from 'react';
 import { AgencyProfile } from '../types';
-import { ArrowRight, CheckCircle2, ShieldCheck, Mail, Calendar, Sparkles, Phone, Bot, Database, Workflow } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Mail,
+  Calendar,
+  Sparkles,
+  Phone,
+  Bot,
+  Database,
+  Workflow,
+} from 'lucide-react';
 import { AgencyLogo } from './AgencyLogo';
 
 interface PublicWebsiteViewProps {
   profile: AgencyProfile;
   onBackToStudio: () => void;
+  publicMode?: boolean;
+  onLogin?: () => void;
+  onSignUp?: () => void;
 }
 
-export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, onBackToStudio }) => {
+export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({
+  profile,
+  onBackToStudio,
+  publicMode = false,
+  onLogin,
+  onSignUp,
+}) => {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -26,55 +47,100 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
-      {/* Top Banner to switch back to Studio */}
-      <div className="bg-blue-950/80 border-b border-blue-800/60 px-4 py-2 text-center text-xs flex items-center justify-between">
-        <div className="flex items-center gap-2 mx-auto text-blue-200">
-          <span className="font-semibold">Live Public Agency Site Preview</span>
-          <span aria-hidden="true">·</span>
-          <span className="hidden sm:inline">This is how prospective enterprise clients see your agency</span>
-        </div>
-        <button
-          onClick={onBackToStudio}
-          className="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded transition-colors whitespace-nowrap shrink-0"
-        >
-          Return to Studio Builder
-        </button>
-      </div>
 
-      {/* Top Navigation Bar: Strict 3-zone contract */}
+      {/* Studio Preview Banner: hidden on public homepage */}
+      {!publicMode && (
+        <div className="bg-blue-950/80 border-b border-blue-800/60 px-4 py-2 text-center text-xs flex items-center justify-between">
+          <div className="flex items-center gap-2 mx-auto text-blue-200">
+            <span className="font-semibold">Live Public Agency Site Preview</span>
+            <span aria-hidden="true">·</span>
+            <span className="hidden sm:inline">
+              This is how prospective enterprise clients see your agency
+            </span>
+          </div>
+          <button
+            onClick={onBackToStudio}
+            className="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded transition-colors whitespace-nowrap shrink-0"
+          >
+            Return to Studio Builder
+          </button>
+        </div>
+      )}
+
+      {/* Public and Studio Navigation */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single text element wordmark with brand logo */}
-          <a href="#hero" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white hover:opacity-90 transition-opacity whitespace-nowrap shrink-0">
-            <AgencyLogo logoUrl={profile.logoUrl} agencyName={profile.name} size="md" />
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+
+          {/* Brand */}
+          <a
+            href="#hero"
+            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+          >
+            <AgencyLogo
+              logoUrl={profile.logoUrl}
+              agencyName={profile.name}
+              size="md"
+            />
             <span>{profile.name}</span>
           </a>
 
-          {/* Zone 2: 4 clean single-line nav links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
-            <a href="#capabilities" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+          {/* Main Navigation */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+            <a href="#hero" className="hover:text-white transition-colors whitespace-nowrap">
+              Home
+            </a>
+            <a href="#capabilities" className="hover:text-white transition-colors whitespace-nowrap">
               Capabilities
             </a>
-            <a href="#architecture" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+            <a href="#architecture" className="hover:text-white transition-colors whitespace-nowrap">
               Architecture
             </a>
-            <a href="#case-studies" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+            <a href="#case-studies" className="hover:text-white transition-colors whitespace-nowrap">
               Case Studies
             </a>
-            <a href="#consultation" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+            <a href="#consultation" className="hover:text-white transition-colors whitespace-nowrap">
               Engagement
             </a>
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Public Login / Signup and Existing CTA */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {publicMode && (
+              <>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="rounded-lg border border-slate-700 px-3 sm:px-4 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400 hover:text-cyan-400 transition-colors whitespace-nowrap"
+                >
+                  Login
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onSignUp}
+                  className="rounded-lg bg-cyan-500 px-3 sm:px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap"
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
+
             <a
               href="#consultation"
-              className="rounded-lg bg-white px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex rounded-lg bg-white px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-slate-200 transition-colors whitespace-nowrap"
             >
               {profile.primaryCtaText || 'Schedule Discovery'}
             </a>
           </div>
+        </div>
+
+        {/* Mobile Navigation */}
+        <div className="md:hidden flex items-center gap-5 overflow-x-auto px-4 pb-3 text-xs font-medium text-slate-400">
+          <a href="#hero" className="whitespace-nowrap hover:text-white">Home</a>
+          <a href="#capabilities" className="whitespace-nowrap hover:text-white">Capabilities</a>
+          <a href="#architecture" className="whitespace-nowrap hover:text-white">Architecture</a>
+          <a href="#case-studies" className="whitespace-nowrap hover:text-white">Case Studies</a>
+          <a href="#consultation" className="whitespace-nowrap hover:text-white">Engagement</a>
         </div>
       </header>
 
@@ -82,7 +148,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
       <section id="hero" className="relative border-b border-slate-800/80 overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Content (7 cols) */}
+
             <div className="lg:col-span-7 space-y-6">
               <div className="flex items-center gap-2 text-xs font-semibold text-blue-400">
                 <span>Enterprise Autonomous Systems</span>
@@ -90,7 +156,10 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
                 <span>{profile.niche}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight" style={{ textWrap: 'balance' }}>
+              <h1
+                className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight"
+                style={{ textWrap: 'balance' }}
+              >
                 {profile.headline}
               </h1>
 
@@ -106,6 +175,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
                   <span>{profile.primaryCtaText || 'Schedule Engineering Discovery'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
+
                 <a
                   href="#case-studies"
                   className="flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/60 px-5 py-3.5 text-sm font-medium text-slate-300 hover:bg-slate-800 transition-all text-center whitespace-nowrap shrink-0"
@@ -114,7 +184,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
                 </a>
               </div>
 
-              <div className="flex items-center gap-6 pt-4 text-xs text-slate-500 border-t border-slate-800/60">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-6 pt-4 text-xs text-slate-500 border-t border-slate-800/60">
                 <span>Zero-Retention Private Cloud</span>
                 <span aria-hidden="true">·</span>
                 <span>99.9% Production SLA</span>
@@ -123,7 +193,6 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
               </div>
             </div>
 
-            {/* Right Hero Image (5 cols) */}
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-900 aspect-[16/9] lg:aspect-[4/3]">
                 <img
@@ -135,7 +204,9 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute bottom-4 left-4 right-4 text-xs text-slate-300 backdrop-blur-md bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                   <div className="font-semibold text-white">{profile.name} Headquarters</div>
-                  <div className="text-[11px] text-slate-400">Autonomous Agent Deployment & Infrastructure Lab</div>
+                  <div className="text-[11px] text-slate-400">
+                    Autonomous Agent Deployment & Infrastructure Lab
+                  </div>
                 </div>
               </div>
             </div>
@@ -143,7 +214,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
         </div>
       </section>
 
-      {/* Proof Metrics Strip */}
+      {/* Proof Metrics */}
       <section className="border-b border-slate-800/80 bg-slate-900/40 py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-800">
@@ -160,7 +231,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
         </div>
       </section>
 
-      {/* Core Capabilities / Bento Grid */}
+      {/* Core Capabilities */}
       <section id="capabilities" className="py-20 border-b border-slate-800/80">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl space-y-3">
@@ -176,10 +247,12 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Bento Card 1: Featured Service with Image */}
+
             <div className="md:col-span-2 rounded-2xl border border-slate-800 bg-slate-900/40 overflow-hidden flex flex-col justify-between group">
               <div className="p-8 space-y-4">
-                <div className="text-xs font-mono text-blue-400">01. Autonomous Workflow Orchestration</div>
+                <div className="text-xs font-mono text-blue-400">
+                  01. Autonomous Workflow Orchestration
+                </div>
                 <h3 className="text-2xl font-bold text-white group-hover:text-blue-300 transition-colors">
                   {profile.services[0]?.name || 'Internal Knowledge RAG & SOP Copilot'}
                 </h3>
@@ -187,7 +260,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
                   {profile.services[0]?.description ||
                     'Secure document search, invoice extraction, and bi-directional ERP data synchronization.'}
                 </p>
-                <div className="flex items-center gap-4 text-xs text-slate-400 pt-2 font-mono">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-2 font-mono">
                   <span>Setup: ${profile.services[0]?.setupFee.toLocaleString()}</span>
                   <span>·</span>
                   <span>Retainer: ${profile.services[0]?.monthlyRetainer.toLocaleString()}/mo</span>
@@ -207,10 +280,11 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
               </div>
             </div>
 
-            {/* Bento Card 2: Voice or Communication AI */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/40 overflow-hidden flex flex-col justify-between group">
               <div className="p-8 space-y-4">
-                <div className="text-xs font-mono text-blue-400">02. Conversational Inbound AI</div>
+                <div className="text-xs font-mono text-blue-400">
+                  02. Conversational Inbound AI
+                </div>
                 <h3 className="text-xl font-bold text-white group-hover:text-blue-300 transition-colors">
                   {profile.services[1]?.name || '24/7 Voice AI Receptionist'}
                 </h3>
@@ -231,14 +305,15 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
               </div>
             </div>
 
-            {/* Bento Card 3: Additional Services */}
             {profile.services.slice(2).map((srv, idx) => (
               <div
                 key={srv.id}
                 className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
-                  <div className="text-xs font-mono text-blue-400">0{idx + 3}. {srv.category}</div>
+                  <div className="text-xs font-mono text-blue-400">
+                    0{idx + 3}. {srv.category}
+                  </div>
                   <h4 className="text-lg font-bold text-white">{srv.name}</h4>
                   <p className="text-xs text-slate-400 leading-relaxed">{srv.description}</p>
                 </div>
@@ -252,7 +327,10 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
         </div>
       </section>
 
-      {/* Case Studies & Tangible Proof */}
+      {/* Architecture Anchor */}
+      <div id="architecture" className="h-0" />
+
+      {/* Case Studies */}
       <section id="case-studies" className="py-20 border-b border-slate-800/80 bg-slate-900/20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -270,7 +348,6 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Visual Case Study Spotlight (5 cols) */}
             <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-slate-800 aspect-[16/10] relative">
               <img
                 src="/src/assets/images/agency_case_meeting_1793754406074.jpg"
@@ -280,12 +357,15 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 text-xs text-slate-200 p-3 bg-slate-950/70 backdrop-blur-md rounded-lg border border-slate-800">
-                <span className="font-semibold text-white block">Enterprise Deployment Sign-Off</span>
-                <span className="text-[11px] text-slate-400">Full audit compliance and private SOC2 cloud migration.</span>
+                <span className="font-semibold text-white block">
+                  Enterprise Deployment Sign-Off
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  Full audit compliance and private SOC2 cloud migration.
+                </span>
               </div>
             </div>
 
-            {/* Case Study Cards (7 cols) */}
             <div className="lg:col-span-7 space-y-6">
               {profile.caseStudies?.map((cs, idx) => (
                 <div
@@ -306,14 +386,15 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
             </div>
           </div>
 
-          {/* Attributable Testimonials */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
             {profile.testimonials?.map((t, idx) => (
               <div
                 key={idx}
                 className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 space-y-4"
               >
-                <p className="text-sm text-slate-300 italic leading-relaxed">"{t.quote}"</p>
+                <p className="text-sm text-slate-300 italic leading-relaxed">
+                  "{t.quote}"
+                </p>
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-800/80">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 font-mono text-xs font-bold text-white">
                     {t.author.charAt(0)}
@@ -331,7 +412,7 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
         </div>
       </section>
 
-      {/* Interactive Discovery Booking & Lead Capture */}
+      {/* Consultation Form */}
       <section id="consultation" className="py-20 border-b border-slate-800/80">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-8 sm:p-12 shadow-2xl space-y-8">
@@ -350,7 +431,9 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
             {formSubmitted ? (
               <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-8 text-center space-y-4">
                 <CheckCircle2 className="h-12 w-12 text-emerald-400 mx-auto" />
-                <h3 className="text-xl font-bold text-white">Discovery Audit Requested</h3>
+                <h3 className="text-xl font-bold text-white">
+                  Discovery Audit Requested
+                </h3>
                 <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
                   Thank you, <strong className="text-white">{formData.name}</strong>. Our lead systems architect has received your details and will send a calendar invite and custom audit scope to <strong className="text-white">{formData.email}</strong> within 4 business hours.
                 </p>
@@ -391,7 +474,9 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-slate-400 mb-1">Company / Organization</label>
+                    <label className="block text-slate-400 mb-1">
+                      Company / Organization
+                    </label>
                     <input
                       type="text"
                       required
@@ -403,15 +488,23 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 mb-1">Estimated Inquiries / Task Volume</label>
+                    <label className="block text-slate-400 mb-1">
+                      Estimated Inquiries / Task Volume
+                    </label>
                     <select
                       value={formData.volume}
                       onChange={(e) => setFormData({ ...formData, volume: e.target.value })}
                       className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                     >
-                      <option value="500 - 2,000 monthly inquiries">500 - 2,000 inquiries / month</option>
-                      <option value="2,000 - 10,000 monthly inquiries">2,000 - 10,000 inquiries / month</option>
-                      <option value="10,000+ enterprise volume">10,000+ enterprise inquiries / month</option>
+                      <option value="500 - 2,000 monthly inquiries">
+                        500 - 2,000 inquiries / month
+                      </option>
+                      <option value="2,000 - 10,000 monthly inquiries">
+                        2,000 - 10,000 inquiries / month
+                      </option>
+                      <option value="10,000+ enterprise volume">
+                        10,000+ enterprise inquiries / month
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -446,11 +539,15 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
         </div>
       </section>
 
-      {/* Quiet Minimal Footer */}
+      {/* Footer */}
       <footer className="py-12 border-t border-slate-800 bg-slate-950 text-xs text-slate-500">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <AgencyLogo logoUrl={profile.logoUrl} agencyName={profile.name} size="sm" />
+            <AgencyLogo
+              logoUrl={profile.logoUrl}
+              agencyName={profile.name}
+              size="sm"
+            />
             <div className="flex items-center gap-2">
               <span className="font-semibold text-slate-300">{profile.name}</span>
               <span aria-hidden="true">·</span>
@@ -468,9 +565,32 @@ export const PublicWebsiteView: React.FC<PublicWebsiteViewProps> = ({ profile, o
             <a href="#consultation" className="hover:text-slate-300 transition-colors">
               Contact
             </a>
-            <button onClick={onBackToStudio} className="hover:text-blue-400 transition-colors font-medium">
-              Studio Builder
-            </button>
+
+            {publicMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="hover:text-cyan-400 transition-colors font-medium"
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={onSignUp}
+                  className="hover:text-cyan-400 transition-colors font-medium"
+                >
+                  Sign Up
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={onBackToStudio}
+                className="hover:text-blue-400 transition-colors font-medium"
+              >
+                Studio Builder
+              </button>
+            )}
           </div>
         </div>
       </footer>
