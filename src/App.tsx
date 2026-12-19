@@ -13,6 +13,7 @@ import { EconomicsView } from './components/EconomicsView';
 import { PublicWebsiteView } from './components/PublicWebsiteView';
 import { ExportKitModal } from './components/ExportKitModal';
 import { AuthView } from './components/AuthView';
+import { AIStudiosView } from './components/AIStudiosView';
 
 import {
   getCurrentSession,
@@ -25,7 +26,11 @@ type ActiveTab =
   | 'agent-lab'
   | 'proposals'
   | 'economics'
-  | 'website';
+  | 'website'
+  | 'ai-voice'
+  | 'ai-video'
+  | 'ai-photo'
+  | 'ai-app';
 
 type AuthMode = 'login' | 'signup' | null;
 
@@ -42,7 +47,6 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [logoutLoading, setLogoutLoading] = useState(false);
 
-  // Public authentication navigation
   const [authMode, setAuthMode] = useState<AuthMode>(null);
 
   useEffect(() => {
@@ -194,6 +198,26 @@ export default function App() {
             profile={profile}
             onBackToStudio={() => setActiveTab('studio')}
           />
+        )}
+
+        {/* AI Voice & Audio Studio */}
+        {activeTab === 'ai-voice' && (
+          <AIStudiosView studio="ai-voice" />
+        )}
+
+        {/* AI Video Studio */}
+        {activeTab === 'ai-video' && (
+          <AIStudiosView studio="ai-video" />
+        )}
+
+        {/* AI Photo & Image Studio */}
+        {activeTab === 'ai-photo' && (
+          <AIStudiosView studio="ai-photo" />
+        )}
+
+        {/* AI App Builder Studio */}
+        {activeTab === 'ai-app' && (
+          <AIStudiosView studio="ai-app" />
         )}
 
       </main>
