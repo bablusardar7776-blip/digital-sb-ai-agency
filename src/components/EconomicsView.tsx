@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Calculator, TrendingUp, DollarSign, Clock, Users, ArrowUpRight, BarChart3, CheckCircle } from 'lucide-react';
 
@@ -129,7 +130,7 @@ export const EconomicsView: React.FC = () => {
               </div>
               <input
                 type="range"
-                min="1000"
+                min="5"
                 max="10000"
                 step="200"
                 value={avgRetainer}
@@ -151,7 +152,7 @@ export const EconomicsView: React.FC = () => {
               </div>
               <input
                 type="range"
-                min="2000"
+                min="5"
                 max="20000"
                 step="500"
                 value={avgSetupFee}
@@ -168,7 +169,7 @@ export const EconomicsView: React.FC = () => {
               </div>
               <input
                 type="range"
-                min="30"
+                min="5"
                 max="500"
                 step="10"
                 value={monthlyApiCostPerClient}
