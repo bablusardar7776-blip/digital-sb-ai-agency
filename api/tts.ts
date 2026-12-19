@@ -1,3 +1,4 @@
+
 const VOICE_MAP: Record<string, string> = {
   'Female Natural': 'Aoede',
   'Female Professional': 'Kore',
@@ -11,49 +12,59 @@ const VOICE_MAP: Record<string, string> = {
   'Male News Presenter': 'Charon',
 };
 
-export async function POST(request: Request): Promise<Response> {
+export default async function handler(req: any, res: any) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({
+      error: 'Only POST requests are allowed.',
+    });
+  }
+
   try {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return Response.json(
-        { error: 'Gemini API key is not configured on the server.' },
-        { status: 500 }
-      );
+      return res.status(500).json({
+        error: 'Gemini API key is not configured on the server.',
+      });
     }
 
-    const body = await request.json();
+    const body =
+      typeof req.body === 'string'
+        ? JSON.parse(req.body)
+        : req.body || {};
 
     const text = String(body.text || '').trim();
-    const voicePreset = String(body.voicePreset || 'Female News Presenter');
-    const voiceStyle = String(body.voiceStyle || 'Professional');
+    const voicePreset = String(
+      body.voicePreset || 'Female News Presenter'
+    );
+    const voiceStyle = String(
+      body.voiceStyle || 'Professional'
+    );
 
     if (!text) {
-      return Response.json(
-        { error: 'Please enter text to generate speech.' },
-        { status: 400 }
-      );
+      return res.status(400).json({
+        error: 'Please enter text to generate speech.',
+      });
     }
 
     if (text.length > 5000) {
-      return Response.json(
-        { error: 'Text is too long. Maximum 5000 characters.' },
-        { status: 400 }
-      );
+      return res.status(400).json({
+        error: 'Text is too long. Maximum 5000 characters.',
+      });
     }
 
     const voice = VOICE_MAP[voicePreset] || 'Kore';
 
-    const newsStyle =
+    const isNewsPresenter =
       voicePreset.includes('News Presenter') ||
       voiceStyle === 'News Presenter';
 
-    const direction = newsStyle
-      ? 'Speak like a professional television news presenter. Use clear pronunciation, confident delivery, a polished broadcast tone, natural pauses, and steady pacing. Do not sound robotic.'
-      : `Speak in a ${voiceStyle.toLowerCase()} style with clear pronunciation and natural pacing.`;
+    const style = isNewsPresenter
+      ? 'Professional television news presenter. Confident broadcast delivery, clear Bengali pronunciation, natural pauses, steady pacing and polished newsroom tone.'
+      : `${voiceStyle} speaking style. Use clear Bengali pronunciation, natural pauses and expressive but realistic delivery.`;
 
     const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/interactions',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent',
       {
         method: 'POST',
         headers: {
@@ -61,15 +72,28 @@ export async function POST(request: Request): Promise<Response> {
           'x-goog-api-key': apiKey,
         },
         body: JSON.stringify({
-          model: 'gemini-3.8-flash-tts',
-          input: `${direction}\n\nRead this text exactly as written:\n${text}`,
-          response_format: {
-            type: 'audio',
-          },
-          generation_config: {
-            speech_config: [
-              { voice },
-            ],
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text,
+                  speechMetadata: {
+                    style,
+                  },
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: voice,
+                },
+              },
+            },
           },
         }),
       }
@@ -80,22 +104,25 @@ export async function POST(request: Request): Promise<Response> {
     if (!response.ok) {
       console.error('Gemini TTS error:', result);
 
-      return Response.json(
-        { error: result.error?.message || 'Voice generation failed.' },
-        { status: response.status }
-      );
+      return res.status(response.status).json({
+        error:
+          result.error?.message ||
+          'Gemini voice generation failed.',
+      });
     }
 
-    const audioBase64 = result.output_audio?.data;
+    const audioBase64 =
+      result.candidates?.[0]?.content?.parts?.find(
+        (part: any) => part.inlineData?.data
+      )?.inlineData?.data;
 
     if (!audioBase64) {
-      return Response.json(
-        { error: 'No audio was returned by Gemini.' },
-        { status: 502 }
-      );
+      return res.status(502).json({
+        error: 'No audio was returned by Gemini.',
+      });
     }
 
-    return Response.json({
+    return res.status(200).json({
       success: true,
       audioBase64,
       mimeType: 'audio/wav',
@@ -105,9 +132,8 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     console.error('TTS server error:', error);
 
-    return Response.json(
-      { error: 'Something went wrong while generating audio.' },
-      { status: 500 }
-    );
+    return res.status(500).json({
+      error: 'Something went wrong while generating audio.',
+    });
   }
 }
